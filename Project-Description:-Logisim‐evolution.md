@@ -19,7 +19,6 @@ The main objective of the project is to provide a powerful yet accessible logic 
 Most development took place from December 2014 to March 2015, with a major refactor and substantial improvements made between July 2018 and March 2019. While primary development has since slowed, an active community and core contributors ensure the software continues to evolve with frequent updates, new translations, bug fixes, GUI enhancements, and added support for electronic boards.
 
 <img width="1200" height="864" alt="Code frequency" src="https://github.com/user-attachments/assets/8043bdc3-2266-4a44-9f88-a7aa32312767" />
-<img width="1200" height="864" alt="Commits" src="https://github.com/user-attachments/assets/3dd2e78b-77d3-46cf-ba66-d631d8160bf9" />
 <img width="1200" height="512" alt="Commits over time" src="https://github.com/user-attachments/assets/4c576c09-de27-469f-87ff-34b958901d1d" />
 
 
