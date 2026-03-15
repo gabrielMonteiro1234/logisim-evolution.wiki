@@ -31,4 +31,4 @@ It is an invaluable Open Educational Resource (OER) used by colleges and univers
 By providing a cost-free, safe, and flexible alternative to physical hardware components, it allows students and hobbyists to design, simulate, and debug entire CPUs without the constraints of wiring a physical breadboard.
 
 ## Why We Consider It a Good Candidate To Contribute
-Logisim-evolution is **welcoming for new contributors**, offering clear guidelines and a list of "good first issues". Although the project is in its maintenance phase, an active community ensures that your contributions—ranging from bug fixes to translations—are **promptly reviewed and valued**. With 6.9k stars and widespread educational use, our work will have a high impact.
+Logisim-evolution is **welcoming for new contributors**, offering clear guidelines and a list of "good first issues". Although the project is in its maintenance phase, an active community ensures that your contributions are **promptly reviewed and valued**. With 6.9k stars and widespread educational use, our work will have a high impact.
