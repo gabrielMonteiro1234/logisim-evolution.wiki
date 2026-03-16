@@ -32,3 +32,18 @@ By providing a cost-free, safe, and flexible alternative to physical hardware co
 
 ## Why We Consider It a Good Candidate To Contribute
 Logisim-evolution is **welcoming for new contributors**, offering clear guidelines and a list of "good first issues". Although the project is in its maintenance phase, an active community ensures that your contributions are **promptly reviewed and valued**. With 6.9k stars and widespread educational use, our work will have a high impact.
+
+## Coding Style
+Logisim-evolution relies on a rigid coding style to maintain a clean, readable, and consistent codebase, especially given its large scale and large number of contributors. Because it is written in Java and uses Gradle as its build system, the project utilizes **Checkstyle** to enforce these rules. Checkstyle is a static analyzer tool that uses the **Google Java Style** code style.
+
+Logisim-evolution contains a **checkstyle-suppressions.xml** config file located in project root directory, that contains the checks that are used in this project, including when a new commit is added to the repository.
+
+To ensure these coding standards are met during development, contributors have several convenient options for running Checkstyle. Contributors can install and configure the **[CheckStyle-IDEA plugin](https://plugins.jetbrains.com/plugin/1065-checkstyle-idea)** (by Jamie Shiell) in IntelliJ to view style feedback directly within the IDE. Alternatively, the checks are integrated into the project's Gradle build system and can be run from the command line using **./gradlew checkstyleMain**. Finally, to prevent formatting issues from slipping into the repository altogether, contributors are highly encouraged to install the provided **pre-commit hooks**, which will automatically check the code and block commits that fail to pass the style tests.
+
+## Community Creations
+Because Logisim-evolution bridges the gap between software simulation and physical hardware, it has cultivated a community that loves pushing the tool to its limits. Enthusiasts and students frequently share impressive, highly complex projects across different platforms.
+
+Some standout examples of what the community has built include:
+* **Advanced Networking:** Pushing the boundaries of an educational simulator, users have successfully designed a [simple static web server](https://github.com/logisim-evolution/logisim-evolution/discussions/2218) by cleverly leveraging Logisim-evolution's Telnet component to handle HTTP requests.
+* **Hardware-Level Games:** Users have built fully playable classic games implemented entirely in logic gates, such as this [complete Pong game with a working score system](https://github.com/logisim-evolution/logisim-evolution/discussions/2219), utilizing the software's LED matrix, counters, and display components.
+* **Practical Devices:** Users also build specific hardware tools like this [functional 8-bit calculator](https://www.youtube.com/watch?v=95EB_owpQDA) designed from scratch with its own math data path and 7-segment display logic.
