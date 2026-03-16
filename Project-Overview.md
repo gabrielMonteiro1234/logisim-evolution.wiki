@@ -45,5 +45,5 @@ Because Logisim-evolution bridges the gap between software simulation and physic
 
 Some standout examples of what the community has built include:
 * **Advanced Networking:** Pushing the boundaries of an educational simulator, users have successfully designed a [simple static web server](https://github.com/logisim-evolution/logisim-evolution/discussions/2218) by cleverly leveraging Logisim-evolution's Telnet component to handle HTTP requests.
-* **Hardware-Level Games:** Users have built fully playable classic games implemented entirely in logic gates, such as this [complete Pong game with a working score system](https://github.com/logisim-evolution/logisim-evolution/discussions/2219), utilizing the software's LED matrix, counters, and display components.
+* **Hardware-Level Games:** Users have built fully playable classic games implemented entirely in logic gates, such as this [complete pong game with a working score system](https://github.com/logisim-evolution/logisim-evolution/discussions/2219), utilizing the software's LED matrix, counters, and display components.
 * **Practical Devices:** Users also build specific hardware tools like this [functional 8-bit calculator](https://www.youtube.com/watch?v=95EB_owpQDA) designed from scratch with its own math data path and 7-segment display logic.
