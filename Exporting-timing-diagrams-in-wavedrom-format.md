@@ -77,13 +77,13 @@ The fix utilizes standard Java file writing and string manipulation features. Fi
 
 <img width="1104" height="600" alt="{D1A3C90D-A659-4EF5-969B-152879B43F41}" src="https://github.com/user-attachments/assets/7d1114e4-41c6-4cdd-b62a-813bec98bc14" />
 
-As shown in the changes above, a new constant **FORMAT_WAVEDROM = 5** was added. Additionally, the **getFilter** method was updated to handle this new format case by returning an **ImageFileFilte** configured specifically for .json files.
+As shown in the changes above, a new constant **FORMAT_WAVEDROM = 5** was added. Additionally, the **getFilter** method was updated to handle this new format case by returning an **ImageFileFilter** configured specifically for .json files.
 
 To ensure this new format appears correctly in the application's file save dialog, the filter requires a display string. Instead of hardcoding the text into the Java class, the implementation respects the application's internationalization architecture by using **S.getter("exportWaveDromFilter")** to dynamically fetch the localized string from the **resource bundle**.
 
 <img width="1460" height="723" alt="{8AD983AA-D804-43A9-B99F-17DC9FC4FA6E}" src="https://github.com/user-attachments/assets/3b6144f1-a7e9-4e44-9ad4-3b2b2f138798" />
 
-In**PrintHandler.java**, a fail-safe method was added to ensure the application does not crash if somehow the export is invoked outside of the Timing Diagram context:
+In **PrintHandler.java**, a fail-safe method was added to ensure the application does not crash if somehow the export is invoked outside of the Timing Diagram context:
 
 <img width="1071" height="706" alt="{8E37DB8A-B223-4D43-ADA6-73DCA25C51CE}" src="https://github.com/user-attachments/assets/58dc1fd1-f0c7-4579-879f-3bc50f65e01c" />
 <img width="1258" height="551" alt="{7BA37F2C-0011-4DFB-9FB3-686A8E733D2A}" src="https://github.com/user-attachments/assets/9ffe405f-a2cd-4287-be92-5cee0c664ed3" />
