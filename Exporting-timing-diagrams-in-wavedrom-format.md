@@ -1,7 +1,7 @@
 ## The issue
 The issue corresponds to the feature request [#1609](https://github.com/logisim-evolution/logisim-evolution/issues/1609) on the [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution) GitHub repository. The chronogram (Timing Diagram) in Logisim-evolution is a crucial tool for visualizing the behavior of digital circuits over time. Currently, users can only export these timing diagrams as static images (PNG, SVG, GIF, JPEG and TicZpicture). However, once exported as an image, the data becomes static and cannot be easily embedded, modified, or styled programmatically in external documentation tools.
 
-The community requested the ability to export the simulated timing diagrams into the **WaveDrom format (.json)**. WaveDrom is an industry-standard application that renders digital timing diagrams directly from JSON text files. By exporting to this format, users can easily integrate their Logisim simulations into external documents while retaining the ability to modify colors, add annotations, or adjust the time scale without having to re-simulate the entire circuit.
+The community requested the ability to export the simulated timing diagrams into the **WaveDrom format (.json)**. [WaveDrom](https://wavedrom.com/) is an industry-standard application that renders digital timing diagrams directly from JSON text files. By exporting to this format, users can easily integrate their Logisim simulations into external documents while retaining the ability to modify colors, add annotations, or adjust the time scale without having to re-simulate the entire circuit.
 
 ## Requirements
 Based on the issue description and the required workflow within the desktop application, the following requirements were established:
@@ -13,10 +13,10 @@ Based on the issue description and the required workflow within the desktop appl
 
 It was also identified the following system constraint:
 
-* **System Constraint** The system must ensure that the WaveDrom export option is only processed if the user is actively viewing a Chronogram. Attempting to export a standard schematic circuit into a WaveDrom format should be prevented.
+* **System Constraint**: The system must ensure that the WaveDrom export option is only processed if the user is actively viewing a Chronogram. Attempting to export a standard schematic circuit into a WaveDrom format should be prevented.
 
 ## Design of the fix
-Because this feature integrates a domain-specific format into Logisim-evolution's general image export pipeline, the proposed solution was designed to operate on two distinct levels: a high-level contextual validation to ensure the user is in the correct environment, and a low-level architectural implementation to process the simulation data.
+To fulfill the established requirements, the solution leverages Object-Oriented principles to safely extend the application's existing export pipeline.
 
 ### High-Level Behavior:
 The feature's workflow is strictly tied to the chronogram view. The following UML Activity Diagram illustrates the user journey, from simulating the circuit to exporting the file.
@@ -26,7 +26,7 @@ The feature's workflow is strictly tied to the chronogram view. The following UM
 ### Low-Level Architecture:
 To achieve this behavior cleanly, an Object-Oriented approach was taken by leveraging inheritance. A new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
 
-The actual logic was implemented by overriding this method inside **ChronoPanel.java**. This overridden method directly accesses the Chronogram Model to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
+The actual logic was implemented by overriding this method inside **ChronoPanel.java**. This overridden method directly accesses the Chronogram **Model** to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
 
 <img width="733" height="571" alt="classDiagram" src="https://github.com/user-attachments/assets/ab200043-3bfe-4524-8d17-73ebdc79f180" />
 
@@ -56,7 +56,7 @@ In**PrintHandler.java**, a fail-safe method was added to ensure the application 
 <img width="1258" height="551" alt="{7BA37F2C-0011-4DFB-9FB3-686A8E733D2A}" src="https://github.com/user-attachments/assets/9ffe405f-a2cd-4287-be92-5cee0c664ed3" />
 <img width="1248" height="687" alt="{3C823773-B228-4207-AF41-D6FFC4B4E119}" src="https://github.com/user-attachments/assets/13836245-0eb9-4b83-89aa-7a0f46b2c1a3" />
 
-The core data processing occurs in the overridden exportWaveDrom method within **ChronoPanel.java**. The system iterates through the simulation time steps based on the model's timeScale. During each tick, Logisim values are translated into WaveDrom syntax (0, 1, 2, x).
+The core data processing occurs in the overridden **exportWaveDrom** method within **ChronoPanel.java**. The system iterates through the simulation time steps based on the model's timeScale. During each tick, Logisim values are translated into WaveDrom syntax (0, 1, 2, x).
 
 Crucially, a state-compression loop is implemented to optimize the output. If a signal's value does not change between ticks, a . (period) is appended to the wave string instead of repeating the value. This instructs the WaveDrom engine to stretch the previous state horizontally, preventing visual glitches and drastically reducing file size.
 
