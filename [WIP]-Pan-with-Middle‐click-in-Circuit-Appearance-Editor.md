@@ -45,7 +45,7 @@ The following sequence diagrams illustrate the step-by-step runtime interactions
 * Finally, the canvas applies those coordinates to the `CanvasPane` scrollbars to jump the view to the center.
 
 ## Source Code
-The [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2534) includes 326 additions and 290 deletions across 3 files:
+The [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2543) includes 326 additions and 290 deletions across 3 files:
 
 #### Creation of `CanvasPanZoomHelper.java` (New File)
 * **State Extraction:** The new class encapsulates the state required for panning (`panStartX`, `panStartY`, `panStartScrollX`, `panStartScrollY`, `isPanning`) and zooming (`zoomButtonColor`, `zoomButtonVisible`).
@@ -70,7 +70,7 @@ Here is a section you can add to your documentation detailing the future archite
 
 ### Future Steps: Architectural Improvements
 
-*The following architectural improvements are proposed for future consideration and are outside the scope of the current issue ([#2437](https://github.com/logisim-evolution/logisim-evolution/issues/2437)). The current [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2534) successfully resolves the immediate feature requirements.*
+*The following architectural improvements are proposed for future consideration and are outside the scope of the current issue ([#2437](https://github.com/logisim-evolution/logisim-evolution/issues/2437)). The current [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2543) successfully resolves the immediate feature requirements.*
 
 While the recent changes successfully consolidate the mathematical and rendering logic for panning and zooming, both `Canvas` and `AppearanceCanvas` still contain duplicated boilerplate code for event interception. Furthermore, managing a separate helper class requires passing state and events back and forth.
 
