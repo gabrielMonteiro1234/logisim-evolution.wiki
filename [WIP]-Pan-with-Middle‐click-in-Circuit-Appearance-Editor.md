@@ -19,11 +19,12 @@ However, there are differences in behavior between the two canvases, meaning not
 
 The following class diagram outlines both canvas classes and methods responsible for panning and zooming. It is a simplified representation due to the extensive size and complexity of these classes.
 
+#### Class diagram
 ![class_diagram](https://github.com/user-attachments/assets/f832c247-08ba-4846-b96d-769ef208c5f4)
 
 The following sequence diagrams illustrate the step-by-step runtime interactions between the user, the editor canvas, and the newly implemented `CanvasPanZoomHelper`. Because both the main `Canvas` and the `AppearanceCanvas` follow the exact same event delegation pattern, they are represented together as a single "Editor Canvas" participant for clarity.
 
-**Panning Flow**
+#### **Panning Flow**
 
 ![sequence_diagram_panning](https://github.com/user-attachments/assets/ed3d7e4d-9182-448c-9d77-ff0ced5f3063)
 
@@ -32,7 +33,7 @@ The following sequence diagrams illustrate the step-by-step runtime interactions
 * As the mouse is dragged, the helper dynamically calculates the delta (difference in position) and directly updates the `CanvasPane` scrollbars, moving the view.
 * Releasing the button sets `isPanning = false`.
 
-**Centering Flow**
+#### **Centering Flow**
 
 ![sequence_diagram_center](https://github.com/user-attachments/assets/77b854de-c28c-4023-ba91-91bbdec0b599)
 
@@ -46,20 +47,20 @@ The following sequence diagrams illustrate the step-by-step runtime interactions
 ## Source Code
 The [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2534) includes 326 additions and 290 deletions across 3 files:
 
-#### 1. Creation of `CanvasPanZoomHelper.java` (New File)
+#### Creation of `CanvasPanZoomHelper.java` (New File)
 * **State Extraction:** The new class encapsulates the state required for panning (`panStartX`, `panStartY`, `panStartScrollX`, `panStartScrollY`, `isPanning`) and zooming (`zoomButtonColor`, `zoomButtonVisible`).
 * **Constructor:** Accepts the `canvasTarget` (for repaints), `canvasPane` (for scrollbar manipulation), and a `centerAction` `Runnable` to execute when the center button is clicked.
 * **Arrow and Button Drawing (`drawZoomAndArrows`):** Calculates which directional arrows (N, S, E, W, NE, NW, SE, SW) to draw based on the provided canvas bounds and the current viewport size, and draws the center zoom button if any components are out of view.
 * **Centering Math (`getCenterScrollPosition`):** Calculates the exact X and Y coordinates needed to center the scrollbars based on the bounding box and zoom factor.
 * **Event Handling (`processMouseEvent` & `processMouseMotionEvent`):** Intercepts middle-mouse clicks (or generic Mouse 2) to initiate and execute panning by directly updating the `CanvasPane` scrollbars. It also detects clicks on the center zoom button.
 
-#### 2. Updates to `Canvas.java` (Main Schematic Editor)
+#### Updates to `Canvas.java` (Main Schematic Editor)
 * **Helper Integration:** Added a `CanvasPanZoomHelper panZoomHelper` field, which is initialized inside `setCanvasPane()` using `this::center` as the callback.
 * **Refactored Centering:** The `center()` method was significantly simplified. It now passes the circuit bounds to `panZoomHelper.getCenterScrollPosition()` and applies the returned X and Y coordinates to the scrollbars.
 * **Event Delegation:** `processMouseEvent()` and `processMouseMotionEvent()` were updated to pass events to the `panZoomHelper` first. If the helper processes the event (e.g., the user is panning), the method returns early, preventing standard selection/drawing tools from interfering.
 * **Viewport Rendering:** Inside `MyViewport.paintContents()`, the manual calculations for arrow directions were completely removed. It now calls `panZoomHelper.drawZoomAndArrows()`.
 
-#### 3. Updates to `AppearanceCanvas.java` (Circuit Appearance Editor)
+#### Updates to `AppearanceCanvas.java` (Circuit Appearance Editor)
 * **Helper Integration:** Similar to the main canvas, a `CanvasPanZoomHelper panZoomHelper` field was added and initialized in `setCanvasPane()` with `this::center` as the callback.
 * **Custom Centering:** The `center()` method now relies on `panZoomHelper.getCenterScrollPosition()`, using its own `getDrawingBounds()` method to calculate the bounds of the drawn vector shapes instead of circuit components.
 * **Foreground Rendering:** Overrode `paintForeground()` to translate the graphics context to the visible rectangle and trigger `panZoomHelper.drawZoomAndArrows()`, bringing the directional arrows and center button to the appearance editor.
