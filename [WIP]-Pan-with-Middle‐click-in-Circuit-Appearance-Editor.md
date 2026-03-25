@@ -24,7 +24,7 @@ The following class diagram outlines both canvas classes and methods responsible
 
 The following sequence diagrams illustrate the step-by-step runtime interactions between the user, the editor canvas, and the newly implemented `CanvasPanZoomHelper`. Because both the main `Canvas` and the `AppearanceCanvas` follow the exact same event delegation pattern, they are represented together as a single "Editor Canvas" participant for clarity.
 
-#### **Panning Flow**
+#### **Panning Sequence Diagram**
 
 ![sequence_diagram_panning](https://github.com/user-attachments/assets/ed3d7e4d-9182-448c-9d77-ff0ced5f3063)
 
@@ -33,7 +33,7 @@ The following sequence diagrams illustrate the step-by-step runtime interactions
 * As the mouse is dragged, the helper dynamically calculates the delta (difference in position) and directly updates the `CanvasPane` scrollbars, moving the view.
 * Releasing the button sets `isPanning = false`.
 
-#### **Centering Flow**
+#### **Centering Sequence Diagram**
 
 ![sequence_diagram_center](https://github.com/user-attachments/assets/77b854de-c28c-4023-ba91-91bbdec0b599)
 
