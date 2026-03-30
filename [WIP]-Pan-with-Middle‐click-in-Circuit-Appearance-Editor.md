@@ -13,7 +13,7 @@ Based on the issue description and an analysis of the source code's arrow-drawin
 * As a **developer**, I want the panning, zooming, and centering logic to be consolidated so it can be reused across different canvas areas without duplicating code.
 
 ## Design
-The solution centers on refactoring existing code to make it modular and reusable. Instead of writing entirely new panning logic for the Appearance Editor, we extracted the existing, working logic from the main canvas.
+The solution centers on refactoring existing code to make it modular and reusable. Instead of writing entirely new panning logic for the Appearance Editor, the existing, working logic was extracted from the main canvas.
 
 However, there are differences in behavior between the two canvases, meaning not all logic could be extracted. The main canvas draws `Circuits.java` objects, while the appearance editor uses vectors to draw its shapes. Therefore, each canvas must implement its own specific logic to calculate the canvas bounds.
 
@@ -66,7 +66,10 @@ The [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2543) inclu
 * **Foreground Rendering:** Overrode `paintForeground()` to translate the graphics context to the visible rectangle and trigger `panZoomHelper.drawZoomAndArrows()`, bringing the directional arrows and center button to the appearance editor.
 * **Event Delegation:** Added overrides for `processMouseEvent()` and `processMouseMotionEvent()` to intercept inputs and pass them to `panZoomHelper`, finally enabling middle-mouse drag panning in this editor.
 
-Here is a section you can add to your documentation detailing the future architectural steps. Implementing an abstract class is an excellent idea to further reduce boilerplate and enforce consistency across both editors.
+### Pull Request and Merge
+
+The fix was submitted as a [Pull Request](https://github.com/logisim-evolution/logisim-evolution/pull/2543) to the main branch, as per the [contributing guidelines](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/developers.md#how-to-contribute).
+After successfully passing the CI/CD pipeline, with a Checkstyle linter validations for Google Java Style compliance, the implementation was reviewed and accepted by the core maintainer [Dr. Theo Kluter (BFH-ktt1)](https://github.com/BFH-ktt1).
 
 ### Future Steps: Architectural Improvements
 
@@ -74,19 +77,19 @@ Here is a section you can add to your documentation detailing the future archite
 
 While the recent changes successfully consolidate the mathematical and rendering logic for panning and zooming, both `Canvas` and `AppearanceCanvas` still contain duplicated boilerplate code for event interception. Furthermore, managing a separate helper class requires passing state and events back and forth.
 
-To further refine the architecture in a future iteration, we propose introducing an abstract base class (e.g., `AbstractPanZoomCanvas`) that calculates the panning and zooming logic, eliminating the need for a separate helper component.
+To further refine the architecture in a future iteration, the introduction of an abstract base class (e.g., AbstractCanvas) is proposed. This class would calculate the panning and zooming logic, eliminating the need for a separate helper component.
 
 #### Proposed Design: `AbstractPanZoomCanvas`
 
-By leveraging the **Template Method Pattern** and merging the helper's logic into a abstract class, we can push all panning, zooming, and boilerplate event routing up the hierarchy, leaving only the domain-specific logic to the concrete implementations.
+Using the **Template Method Pattern** and merging the helper's logic into an abstract class allows all panning, zooming, and boilerplate event routing to be pushed up the hierarchy, leaving only the domain-specific logic to the concrete implementations.
 
 * **Native State Management:** The abstract class will internally hold the panning state variables (`panStartX`, `isPanning`, `zoomButtonVisible`, etc.) and the `CanvasPane` reference.
 * **Integrated Event Handling:** `processMouseEvent` and `processMouseMotionEvent` will be implemented in the base class. It will process panning and zooming inputs first. If the input is standard drawing or selection (not panning), it will delegate to a protected hook method (e.g., `handleMouseEvent`) for the child class to process.
 * **Abstract Bounds Calculation:** Since the main canvas calculates bounds via `Circuit` objects and the appearance canvas uses `CanvasObject` vectors, the abstract class will define an abstract method `protected abstract Bounds getCanvasBounds()`. The native `center()` method will call this to perform its calculations.
 
 #### Proposed Class Diagram
-![class_diagram_future](https://github.com/user-attachments/assets/cb6a2ff0-398d-4a11-90fa-6ae03833a188)
+![class_diagram_future](https://github.com/user-attachments/assets/b17ae64c-559d-41d9-9834-643bf903031d)
 
 #### Implementation Considerations
-* **Inheritance Hierarchy Compatibility:** Currently, `Canvas` extends `JPanel` directly, while `AppearanceCanvas` extends `com.cburch.draw.canvas.Canvas`. To make a shared abstract class work, we will need to unify their inheritance trees (e.g., making `AbstractPanZoomCanvas` extend `JPanel` or `com.cburch.draw.canvas.Canvas`, and resolving any method signature conflicts).
+* **Inheritance Hierarchy Compatibility:** Currently, `Canvas` extends `JPanel` directly, while `AppearanceCanvas` extends `com.cburch.draw.canvas.Canvas`. To make a shared abstract class work, their inheritance trees will need to be modified (e.g., making `AbstractCanvas` extend `JPanel` or `com.cburch.draw.canvas.Canvas`, and resolving any method signature conflicts).
 * **Tighter Coupling:** While merging the helper into the abstract class reduces the number of classes, it does tightly couple the panning logic to the Canvas hierarchy. This is generally acceptable for a UI component, but is a trade-off to consider versus composition.
