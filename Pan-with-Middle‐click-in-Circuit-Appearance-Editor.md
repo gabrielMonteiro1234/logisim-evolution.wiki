@@ -6,6 +6,14 @@ According to the issue, in the main schematic editor screen of Logisim-evolution
 
 Further testing revealed that panning was not implemented at all in the circuit appearance editor. Additionally, panning in the main editor includes directional arrows (N, W, E, S, NW, NE, SE, SW) pointing to out-of-view circuit components, as well as a center button to recenter the view on the canvas. It was considered necessary to implement these features in the appearance editor as well.
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/93612f9a-ebe4-4458-835d-6a9447684ecf" />
+
+*Canvas*
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b2021b07-f368-4466-840d-7eec3eee68a1" />
+
+*Appearance Canvas*
+
 ## Requirements
 Based on the issue description and an analysis of the source code's arrow-drawing logic, the following requirements were established:
 
@@ -201,6 +209,10 @@ protected void processMouseMotionEvent(MouseEvent e) {
 
 The fix was submitted as a [Pull Request](https://github.com/logisim-evolution/logisim-evolution/pull/2543) to the main branch, as per the [contributing guidelines](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/developers.md#how-to-contribute).
 After successfully passing the CI/CD pipeline, with a Checkstyle linter validations for Google Java Style compliance, the implementation was reviewed and accepted by the core maintainer [Dr. Theo Kluter (BFH-ktt1)](https://github.com/BFH-ktt1).
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f0ea07b5-433a-4c91-8b87-d183cfb815be" />
+
+*Appearance Canvas with panning implemented*
 
 ## Future Steps: Architectural Improvements
 
