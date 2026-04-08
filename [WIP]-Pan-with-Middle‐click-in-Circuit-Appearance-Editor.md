@@ -53,81 +53,6 @@ The [PR](https://github.com/logisim-evolution/logisim-evolution/pull/2543) inclu
 * **Arrow and Button Drawing (`drawZoomAndArrows`):** Calculates which directional arrows (N, S, E, W, NE, NW, SE, SW) to draw based on the provided canvas bounds and the current viewport size, and draws the center zoom button if any components are out of view.
 * **Centering Math (`getCenterScrollPosition`):** Calculates the exact X and Y coordinates needed to center the scrollbars based on the bounding box and zoom factor.
 
-```java
-public Point getCenterScrollPosition(Bounds bounds, Dimension viewportSize, double zoomFactor) {
-  if (bounds.getHeight() == 0 || bounds.getWidth() == 0) return new Point(0, 0);
-
-  int xPos = (int) Math.round(bounds.getX() * zoomFactor 
-               - (viewportSize.getWidth() - bounds.getWidth() * zoomFactor) / 2);
-  int yPos = (int) Math.round(bounds.getY() * zoomFactor 
-               - (viewportSize.getHeight() - bounds.getHeight() * zoomFactor) / 2);
-
-  return new Point(xPos, yPos);
-}
-```
-
-* **Event Handling (`processMouseEvent` & `processMouseMotionEvent`):** Intercepts middle-mouse clicks (or generic Mouse 2) to initiate and execute panning by directly updating the `CanvasPane` scrollbars. It also detects clicks on the center zoom button.
-
-```java
-public boolean processMouseEvent(MouseEvent e, double unscaledX, double unscaledY) {
-  if (e.getButton() == MouseEvent.BUTTON1 && zoomButtonVisible) {
-    if (autoZoomButtonClicked(canvasPane.getViewport().getSize(), unscaledX, unscaledY)) {
-      if (e.getID() == MouseEvent.MOUSE_PRESSED) {
-        zoomButtonColor = DEFAULT_ZOOM_BUTTON_COLOR.darker();
-        canvasTarget.repaint();
-        e.consume();
-        return true;
-      } else if (e.getID() == MouseEvent.MOUSE_RELEASED) {
-        zoomButtonColor = DEFAULT_ZOOM_BUTTON_COLOR;
-        centerAction.run();
-        canvasTarget.repaint();
-        e.consume();
-        return true;
-      }
-    }
-  }
-
-  if (e.getID() == MouseEvent.MOUSE_RELEASED && zoomButtonColor != DEFAULT_ZOOM_BUTTON_COLOR) {
-    zoomButtonColor = DEFAULT_ZOOM_BUTTON_COLOR;
-    canvasTarget.repaint();
-  }
-
-  if (e.getButton() == MouseEvent.BUTTON2 || SwingUtilities.isMiddleMouseButton(e)) {
-    if (e.getID() == MouseEvent.MOUSE_PRESSED) {
-      isPanning = true;
-      panStartX = e.getXOnScreen();
-      panStartY = e.getYOnScreen();
-      if (canvasPane != null) {
-        panStartScrollX = canvasPane.getHorizontalScrollBar().getValue();
-        panStartScrollY = canvasPane.getVerticalScrollBar().getValue();
-      }
-      e.consume();
-      return true;
-    } else if (e.getID() == MouseEvent.MOUSE_RELEASED) {
-      isPanning = false;
-      e.consume();
-      return true;
-    }
-  }
-  return false;
-}
-
-public boolean processMouseMotionEvent(MouseEvent e) {
-  if (isPanning && e.getID() == MouseEvent.MOUSE_DRAGGED) {
-    int dx = e.getXOnScreen() - panStartX;
-    int dy = e.getYOnScreen() - panStartY;
-
-    if (canvasPane != null) {
-      canvasPane.getHorizontalScrollBar().setValue(panStartScrollX - dx);
-      canvasPane.getVerticalScrollBar().setValue(panStartScrollY - dy);
-    }
-    e.consume();
-    return true; 
-  }
-  return false;
-}
-```
-
 #### Updates to `Canvas.java` (Main Schematic Editor)
 * **Helper Integration:** Added a `CanvasPanZoomHelper panZoomHelper` field, which is initialized inside `setCanvasPane()` using `this::center` as the callback.
 * **Refactored Centering:** The `center()` method was significantly simplified. It now passes the circuit bounds to `panZoomHelper.getCenterScrollPosition()` and applies the returned X and Y coordinates to the scrollbars.
@@ -222,6 +147,30 @@ protected void paintForeground(Graphics g) {
 ```
 
 * **Event Delegation:** Added overrides for `processMouseEvent()` and `processMouseMotionEvent()` to intercept inputs and pass them to `panZoomHelper`, finally enabling middle-mouse drag panning in this editor.
+
+```java
+@Override
+protected void processMouseEvent(MouseEvent e) {
+  Rectangle visRect = getVisibleRect();
+  double unscaledX = e.getX() - visRect.x;
+  double unscaledY = e.getY() - visRect.y;
+
+  if (panZoomHelper.processMouseEvent(e, unscaledX, unscaledY)) {
+    return;
+  }
+  repairEvent(e, grid.getZoomFactor());
+  super.processMouseEvent(e);
+}
+
+@Override
+protected void processMouseMotionEvent(MouseEvent e) {
+  if (panZoomHelper.processMouseMotionEvent(e)) {
+    return;
+  }
+  repairEvent(e, grid.getZoomFactor());
+  super.processMouseMotionEvent(e);
+}
+```
 
 ## Pull Request and Merge
 
