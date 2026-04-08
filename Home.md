@@ -5,3 +5,5 @@ We were tasked with taking on the role of Software Maintainer/Evolver to contrib
 ---
 
 [**Project Overview**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Project-Overview)
+
+[**Issue 1 - Pan with Middle‐click in Circuit Appearance Editor**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Pan-with-Middle%E2%80%90click-in-Circuit-Appearance-Editor)
