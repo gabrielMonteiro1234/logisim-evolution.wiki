@@ -128,6 +128,31 @@ public void center() {
 }
 ```
 
+```java
+private Bounds getDrawingBounds() {
+  CanvasModel model = getModel();
+  if (model == null) return Bounds.create(0, 0, 50, 50);
+
+  int minX = Integer.MAX_VALUE;
+  int minY = Integer.MAX_VALUE;
+  int maxX = Integer.MIN_VALUE;
+  int maxY = Integer.MIN_VALUE;
+  boolean found = false;
+
+  for (CanvasObject o : model.getObjectsFromBottom()) {
+    Bounds b = o.getBounds();
+    if (b.getX() < minX) minX = b.getX();
+    if (b.getY() < minY) minY = b.getY();
+    if (b.getX() + b.getWidth() > maxX) maxX = b.getX() + b.getWidth();
+    if (b.getY() + b.getHeight() > maxY) maxY = b.getY() + b.getHeight();
+    found = true;
+  }
+
+  if (!found) return Bounds.create(0, 0, 50, 50);
+  return Bounds.create(minX, minY, maxX - minX, maxY - minY);
+}
+```
+
 * **Foreground Rendering:** Overrode `paintForeground()` to translate the graphics context to the visible rectangle and trigger `panZoomHelper.drawZoomAndArrows()`, bringing the directional arrows and center button to the appearance editor.
 
 ```java
