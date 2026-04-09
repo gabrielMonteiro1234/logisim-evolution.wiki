@@ -75,8 +75,38 @@ The source files modified to resolve this issue were:
 
 The fix utilizes standard Java file writing and string manipulation features. First, the new format was registered in the **ExportImage** configuration:
 
-<img width="1104" height="600" alt="{D1A3C90D-A659-4EF5-969B-152879B43F41}" src="https://github.com/user-attachments/assets/7d1114e4-41c6-4cdd-b62a-813bec98bc14" />
+```java
+  public static final int FORMAT_GIF = 0;
+  public static final int FORMAT_PNG = 1;
+  public static final int FORMAT_JPG = 2;
+  public static final int FORMAT_TIKZ = 3;
+  public static final int FORMAT_SVG = 4;
+  public static final int FORMAT_WAVEDROM = 5;
 
+ public static ImageFileFilter getFilter(int fmt) {
+    switch (fmt) {
+      case FORMAT_GIF:
+        return new ImageFileFilter(fmt, S.getter("exportGifFilter"), new String[] {"gif"});
+      case FORMAT_PNG:
+        return new ImageFileFilter(fmt, S.getter("exportPngFilter"), new String[] {"png"});
+      case FORMAT_JPG:
+        return new ImageFileFilter(
+            fmt,
+            S.getter("exportJpgFilter"),
+            new String[] {"jpg", "jpeg", "jpe", "jfi", "jfif", "jfi"});
+      case FORMAT_TIKZ:
+        return new ImageFileFilter(fmt, S.getter("exportTikZFilter"), new String[] {"tex"});
+      case FORMAT_SVG:
+        return new ImageFileFilter(fmt, S.getter("exportSvgFilter"), new String[] {"svg"});
+      case FORMAT_WAVEDROM:
+        return new ImageFileFilter(fmt, S.getter("exportWaveDromFilter"), new String[] {"json"});
+      default:
+        logger.error("Unexpected image format; aborted!");
+        return null;
+    }
+  }
+
+```
 As shown in the changes above, a new constant **FORMAT_WAVEDROM = 5** was added. Additionally, the **getFilter** method was updated to handle this new format case by returning an **ImageFileFilter** configured specifically for .json files.
 
 To ensure this new format appears correctly in the application's file save dialog, the filter requires a display string. Instead of hardcoding the text into the Java class, the implementation respects the application's internationalization architecture by using **S.getter("exportWaveDromFilter")** to dynamically fetch the localized string from the **resource bundle**.
@@ -85,18 +115,143 @@ To ensure this new format appears correctly in the application's file save dialo
 
 In **PrintHandler.java**, a fail-safe method was added to ensure the application does not crash if somehow the export is invoked outside of the Timing Diagram context:
 
-<img width="1071" height="706" alt="{8E37DB8A-B223-4D43-ADA6-73DCA25C51CE}" src="https://github.com/user-attachments/assets/58dc1fd1-f0c7-4579-879f-3bc50f65e01c" />
-<img width="1258" height="551" alt="{7BA37F2C-0011-4DFB-9FB3-686A8E733D2A}" src="https://github.com/user-attachments/assets/9ffe405f-a2cd-4287-be92-5cee0c664ed3" />
-<img width="1248" height="687" alt="{3C823773-B228-4207-AF41-D6FFC4B4E119}" src="https://github.com/user-attachments/assets/13836245-0eb9-4b83-89aa-7a0f46b2c1a3" />
+```java
+ public void exportImage() {
+    ImageFileFilter[] filters = {
+      ExportImage.getFilter(ExportImage.FORMAT_PNG),
+      ExportImage.getFilter(ExportImage.FORMAT_GIF),
+      ExportImage.getFilter(ExportImage.FORMAT_JPG),
+      ExportImage.getFilter(ExportImage.FORMAT_TIKZ),
+      ExportImage.getFilter(ExportImage.FORMAT_SVG),
+      ExportImage.getFilter(ExportImage.FORMAT_WAVEDROM)
+    };
+    // ...
+      if (!ff.accept(dest)) {
+      if (ff == filters[0]) dest = new File(dest + ".png");
+      else if (ff == filters[1]) dest = new File(dest + ".gif");
+      else if (ff == filters[2]) dest = new File(dest + ".jpg");
+      else if (ff == filters[3]) dest = new File(dest + ".tex");
+      else if (ff == filters[4]) dest = new File(dest + ".svg");
+      else if (ff == filters[5]) dest = new File(dest + ".json");
+
+    }
+    //...
+     final var fmt =
+            (ff == filters[0] ? ExportImage.FORMAT_PNG
+                    : ff == filters[1] ? ExportImage.FORMAT_GIF
+                    : ff == filters[2] ? ExportImage.FORMAT_JPG
+                    : ff == filters[3] ? ExportImage.FORMAT_TIKZ
+                    : ff == filters[4] ? ExportImage.FORMAT_SVG
+                    : ff == filters[5] ? ExportImage.FORMAT_WAVEDROM : ExportImage.FORMAT_SVG);
+    exportImage(dest, fmt);
+ }
+ public void exportImage(File dest, int fmt) {
+    final var d = getExportImageSize();
+    if (d == null) {
+      showErr("couldNotCreateImage");
+      return;
+    }
+    if (fmt == ExportImage.FORMAT_WAVEDROM) {
+      exportWaveDrom(dest);
+      return;
+    }
+    //...
+ }
+ public void exportWaveDrom(File dest) {
+    OptionPane.showMessageDialog(
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow(),
+            "WaveDrom export is only supported for Timing Diagrams.",
+            "Unsupported Format",
+            OptionPane.WARNING_MESSAGE);
+  }
+
+```
+
 
 The core data processing occurs in the overridden **exportWaveDrom** method within **ChronoPanel.java**. The system iterates through the simulation time steps based on the model's timeScale. During each tick, Logisim values are translated into WaveDrom syntax (0, 1, 2, x).
 
 Crucially, a state-compression loop is implemented to optimize the output. If a signal's value does not change between ticks, a . (period) is appended to the wave string instead of repeating the value. This instructs the WaveDrom engine to stretch the previous state horizontally, preventing visual glitches and drastically reducing file size.
 
-<img width="1164" height="773" alt="{B92B4E15-9C8B-4E80-981C-DF16E9564A91}" src="https://github.com/user-attachments/assets/b7854a00-33ee-4988-ac2a-e437fbbe481a" />
-<img width="1032" height="735" alt="{C6A4A3A1-5E15-4500-B888-FE83C24D436C}" src="https://github.com/user-attachments/assets/c0ae7c2a-1dc1-4712-97a5-8368d1021044" />
-<img width="1089" height="769" alt="{3812706C-7BE3-499D-BC49-F67DF47F1729}" src="https://github.com/user-attachments/assets/e487c2b1-469b-416a-8595-ffa6dd6cb797" />
-<img width="1069" height="239" alt="{E800A796-BCC8-471A-93CA-459107959F63}" src="https://github.com/user-attachments/assets/72f0c79f-e4a2-4bd6-a1ff-6e84a2a46707" />
+```java
+ @Override
+        public void exportWaveDrom(File dest) {
+          try (PrintWriter writer = new PrintWriter(dest, StandardCharsets.UTF_8)) {
+            writer.println("{");
+            writer.println("  \"signal\": [");
+
+            final var t0 = model.getStartTime();
+            final var t1 = model.getEndTime();
+            final var timeScale = model.getTimeScale();
+            final var numSignals = model.getSignalCount();
+
+            for (int i = 0; i < numSignals; i++) {
+              final var signal = model.getSignal(i);
+              writer.print("    { \"name\": \"" + signal.info.getDisplayName() + "\", \"wave\": \"");
+
+              final var cur = signal.new Iterator(t0);
+              final var wave = new StringBuilder();
+              final var dataList = new ArrayList<String>();
+
+              String lastWChar = "";
+              String lastValStr = "";
+
+              for (long t = t0; t <= t1; t += timeScale) {
+
+                while (cur.value != null && (cur.time + cur.duration <= t)) {
+                  if (!cur.advance()) break;
+                }
+
+                final var v = (cur.value != null) ? cur.getFormattedValue() : "x";
+                String wChar;
+                String wData = null;
+
+                if (v.contains("E") || v.contains("x") || v.contains("U")) {
+                  wChar = "x";
+                } else if (v.equals(signal.getFormattedMinValue())) {
+                  wChar = "0";
+                } else if (v.equals(signal.getFormattedMaxValue())) {
+                  wChar = "1";
+                } else {
+                  wChar = "2";
+                  wData = v;
+                }
+
+                if (wChar.equals(lastWChar) && v.equals(lastValStr)) {
+                  wave.append(".");
+                } else {
+                  wave.append(wChar);
+                  if (wData != null) dataList.add(wData);
+                  lastWChar = wChar;
+                  lastValStr = v;
+                }
+              }
+
+              writer.print(wave.toString() + "\"");
+
+              if (!dataList.isEmpty()) {
+                writer.print(", \"data\": [");
+                for (int d = 0; d < dataList.size(); d++) {
+                  writer.print("\"" + dataList.get(d) + "\"");
+                  if (d < dataList.size() - 1) writer.print(", ");
+                }
+                writer.print("]");
+              }
+
+              if (i < numSignals - 1) {
+                writer.println(" },");
+              } else {
+                writer.println(" }");
+              }
+            }
+
+            writer.println("  ]");
+            writer.println("}");
+          } catch (Exception e) {
+            e.printStackTrace();
+          }
+        }
+```
+
 
 Finally, the generated strings and corresponding dataList arrays (used to populate bus values) are written directly to the .json destination file using a PrintWriter.
 
