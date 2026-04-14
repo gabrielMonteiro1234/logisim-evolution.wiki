@@ -6,11 +6,11 @@ According to the issue, in the main schematic editor screen of Logisim-evolution
 
 Further testing revealed that panning was not implemented at all in the circuit appearance editor. Additionally, panning in the main editor includes directional arrows (N, W, E, S, NW, NE, SE, SW) pointing to out-of-view circuit components, as well as a center button to recenter the view on the canvas. It was considered necessary to implement these features in the appearance editor as well.
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/93612f9a-ebe4-4458-835d-6a9447684ecf" />
+<img alt="image" src="https://github.com/user-attachments/assets/93612f9a-ebe4-4458-835d-6a9447684ecf" />
 
 *Canvas*
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b2021b07-f368-4466-840d-7eec3eee68a1" />
+<img alt="image" src="https://github.com/user-attachments/assets/b2021b07-f368-4466-840d-7eec3eee68a1" />
 
 *Appearance Canvas*
 
@@ -210,7 +210,7 @@ protected void processMouseMotionEvent(MouseEvent e) {
 The fix was submitted as a [Pull Request](https://github.com/logisim-evolution/logisim-evolution/pull/2543) to the main branch, as per the [contributing guidelines](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/developers.md#how-to-contribute).
 After successfully passing the CI/CD pipeline, with a Checkstyle linter validations for Google Java Style compliance, the implementation was reviewed and accepted by the core maintainer [Dr. Theo Kluter (BFH-ktt1)](https://github.com/BFH-ktt1).
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f0ea07b5-433a-4c91-8b87-d183cfb815be" />
+<img alt="image" src="https://github.com/user-attachments/assets/f0ea07b5-433a-4c91-8b87-d183cfb815be" />
 
 *Appearance Canvas with panning implemented*
 
@@ -226,9 +226,9 @@ To further refine the architecture in a future iteration, the introduction of an
 
 Using the **Template Method Pattern** and merging the helper's logic into an abstract class allows all panning, zooming, and boilerplate event routing to be pushed up the hierarchy, leaving only the domain-specific logic to the concrete implementations.
 
-* **Native State Management:** The abstract class will internally hold the panning state variables (`panStartX`, `isPanning`, `zoomButtonVisible`, etc.) and the `CanvasPane` reference.
+* **State Management:** The abstract class will internally hold the panning state variables (`panStartX`, `isPanning`, `zoomButtonVisible`, etc.) and the `CanvasPane` reference.
 * **Integrated Event Handling:** `processMouseEvent` and `processMouseMotionEvent` will be implemented in the base class. It will process panning and zooming inputs first. If the input is standard drawing or selection (not panning), it will delegate to a protected hook method (e.g., `handleMouseEvent`) for the child class to process.
-* **Abstract Bounds Calculation:** Since the main canvas calculates bounds via `Circuit` objects and the appearance canvas uses `CanvasObject` vectors, the abstract class will define an abstract method `protected abstract Bounds getCanvasBounds()`. The native `center()` method will call this to perform its calculations.
+* **Abstract Bounds Calculation:** Since the main canvas calculates bounds via `Circuit` objects and the appearance canvas uses `CanvasObject` vectors, the abstract class will define an abstract method `protected abstract Bounds getCanvasBounds()`. The `center()` method will call this to perform its calculations.
 
 ### Proposed Class Diagram
 ![class_diagram_future](https://github.com/user-attachments/assets/b17ae64c-559d-41d9-9834-643bf903031d)
