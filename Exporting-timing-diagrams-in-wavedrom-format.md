@@ -259,19 +259,19 @@ Finally, the generated strings and corresponding dataList arrays (used to popula
 
 **Creation of the timing diagram**
 
-<img width="1911" height="1013" alt="{B31CB9B2-5995-4229-8735-8DF378837573}" src="https://github.com/user-attachments/assets/a7538dfd-de47-4742-a7f5-610fdc046ef9" />
+<img alt="{B31CB9B2-5995-4229-8735-8DF378837573}" src="https://github.com/user-attachments/assets/a7538dfd-de47-4742-a7f5-610fdc046ef9" />
 
 **Simulation of the timing diagram**
 
-<img width="1324" height="407" alt="{6050E9BB-087B-4FCA-B3C3-CDBF7BD4A6D3}" src="https://github.com/user-attachments/assets/2dd4c30a-5dbf-4672-a718-64559b5355b8" />
+<img alt="{6050E9BB-087B-4FCA-B3C3-CDBF7BD4A6D3}" src="https://github.com/user-attachments/assets/2dd4c30a-5dbf-4672-a718-64559b5355b8" />
 
 **Exportation of the timing diagram**
 
-<img width="1612" height="786" alt="{147874FC-948E-48AA-814F-0383EC0ECCD7}" src="https://github.com/user-attachments/assets/66418293-b48e-44de-87b8-ebf51aa1d2d3" />
+<img alt="{147874FC-948E-48AA-814F-0383EC0ECCD7}" src="https://github.com/user-attachments/assets/66418293-b48e-44de-87b8-ebf51aa1d2d3" />
 
 **Results on the wavedrom app**
 
-<img width="1275" height="768" alt="{518C2706-AA3A-4EEA-9873-9821F3AF6E78}" src="https://github.com/user-attachments/assets/38cca85e-9fe1-4efb-89e7-7f3a95d26eb7" />
+<img alt="{518C2706-AA3A-4EEA-9873-9821F3AF6E78}" src="https://github.com/user-attachments/assets/38cca85e-9fe1-4efb-89e7-7f3a95d26eb7" />
 
 
 ## Submit the fix
