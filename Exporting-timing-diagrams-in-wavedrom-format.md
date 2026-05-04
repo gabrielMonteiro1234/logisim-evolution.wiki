@@ -30,7 +30,7 @@ The feature's workflow is strictly tied to the chronogram view. The following UM
 As illustrated, the core of this workflow relies on contextual validation. While users can freely navigate the workspace after a simulation, the system must perform an active check when the export menu is triggered. The WaveDrom export option is only populated if the Chronogram is the actively viewed tab, effectively preventing errors from attempting to export static schematics.
 
 ### Low-Level Architecture:
-To achieve this behavior cleanly a new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
+To achieve this behavior cleanly, a new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
 
 The actual logic is executed inside **ChronoPanel.java**. When the export is triggered, the panel provides an anonymous implementation of the PrintHandler that overrides the base method. This overridden method directly accesses the Chronogram **Model** to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
 
