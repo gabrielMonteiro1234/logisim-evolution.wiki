@@ -21,18 +21,18 @@ To fulfill the established requirements, the solution leverages Object-Oriented 
 ### High-Level Behavior:
 The feature's workflow is strictly tied to the chronogram view. The following UML Activity Diagram illustrates the user journey, from simulating the circuit to exporting the file.
 
-<img width="445" height="533" alt="activityDiagram" src="https://github.com/user-attachments/assets/7dfbce19-e7ad-4df6-a6b5-3d52b69355e1" />
+<img  alt="activityDiagram" src="https://github.com/user-attachments/assets/7dfbce19-e7ad-4df6-a6b5-3d52b69355e1" />
 
 ### Low-Level Architecture:
 To achieve this behavior cleanly, an Object-Oriented approach was taken by leveraging inheritance. A new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
 
 The actual logic was implemented by overriding this method inside **ChronoPanel.java**. This overridden method directly accesses the Chronogram **Model** to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
 
-<img width="733" height="571" alt="classDiagram" src="https://github.com/user-attachments/assets/ab200043-3bfe-4524-8d17-73ebdc79f180" />
+<img  alt="classDiagram" src="https://github.com/user-attachments/assets/ab200043-3bfe-4524-8d17-73ebdc79f180" />
 
 The exact algorithm used to export these timing diagrams and format them into JSON (to be used by wavedrom) is detailed in the UML Sequence Diagram below.
 
-<img width="747" height="702" alt="sequenceDiagram" src="https://github.com/user-attachments/assets/be58ecca-69ad-45ee-a260-cb433fdf4c33" />
+<img  alt="sequenceDiagram" src="https://github.com/user-attachments/assets/be58ecca-69ad-45ee-a260-cb433fdf4c33" />
 
 #### Sequence Diagram Breakdown
 The sequence diagram above illustrates the complete execution flow of the WaveDrom export feature across the application's components. While the core extraction engine resides in **ChronoPanel.java**, the diagram maps the full end-to-end interaction starting from the user's input until the file exportation. The execution is divided into four main phases:
@@ -111,7 +111,7 @@ As shown in the changes above, a new constant **FORMAT_WAVEDROM = 5** was added.
 
 To ensure this new format appears correctly in the application's file save dialog, the filter requires a display string. Instead of hardcoding the text into the Java class, the implementation respects the application's internationalization architecture by using **S.getter("exportWaveDromFilter")** to dynamically fetch the localized string from the **resource bundle**.
 
-<img width="1460" height="723" alt="{8AD983AA-D804-43A9-B99F-17DC9FC4FA6E}" src="https://github.com/user-attachments/assets/3b6144f1-a7e9-4e44-9ad4-3b2b2f138798" />
+<img  alt="{8AD983AA-D804-43A9-B99F-17DC9FC4FA6E}" src="https://github.com/user-attachments/assets/3b6144f1-a7e9-4e44-9ad4-3b2b2f138798" />
 
 In **PrintHandler.java**, a fail-safe method was added to ensure the application does not crash if somehow the export is invoked outside of the Timing Diagram context:
 
