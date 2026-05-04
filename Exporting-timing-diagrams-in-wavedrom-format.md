@@ -1,34 +1,40 @@
 ## The issue
-The issue corresponds to the enhancement feature request [#1609](https://github.com/logisim-evolution/logisim-evolution/issues/1609) on the [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution) GitHub repository. The chronogram (Timing Diagram) in Logisim-evolution is a crucial tool for visualizing the behavior of digital circuits over time. Currently, users can only export these timing diagrams as static images (PNG, SVG, GIF, JPEG and TicZpicture). However, once exported as an image, the data becomes static and cannot be easily embedded, modified, or styled programmatically in external documentation tools.
+The issue corresponds to the enhancement feature request [#1609](https://github.com/logisim-evolution/logisim-evolution/issues/1609) on the [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution) GitHub repository. The chronogram (Timing Diagram) in Logisim-evolution is a crucial tool for visualizing the behavior of digital circuits over time. Before this issue was closed, users could only export these timing diagrams as static images (PNG, SVG, GIF, JPEG and TikZpicture). However, once exported as an image, the data becomes static and cannot be easily embedded, modified, or styled programmatically in external documentation tools.
 
 The community requested the ability to export the simulated timing diagrams into the **WaveDrom format (.json)**. [WaveDrom](https://wavedrom.com/) is an industry-standard application that renders digital timing diagrams directly from JSON files. By exporting to this format, users can easily integrate their Logisim simulations into external documents while retaining the ability to modify colors, add annotations, or adjust the time scale without having to re-simulate the entire circuit.
 
 ## Requirements
-Based on the issue description and the required workflow within the desktop application, the following requirements were established:
-* **As a user**, I want to be able to build a logic circuit, run a simulation to record signal changes over time, and export that specific simulation data.
+Based on the issue description and the required workflow within the desktop application, the following requirement and corresponding acceptance criteria were established:
 
-* **As a user**, when I am in the Chronogram (Timing Diagram) tab and choose to export the view, I want to select "WaveDrom (*.json)" as an available file format.
+**As a user**, I want to be able to select "WaveDrom (*.json)" as an export format when saving a Chronogram (Timing Diagram), so that I can easily edit the output to create annotated documentation.
 
-* **As a user**, I expect the exported JSON file to accurately reflect the exact logic states (0, 1, High-Z) and data bus values generated during the simulation, preserving timeline synchronization.
+### Acceptance criteria
+
+* Given a completed simulation in the Chronogram tab, when the user selects export, then "WaveDrom (*.json)" is an available option.
+
+* The exported JSON file accurately reflects the exact logic states (0, 1, High-Z) generated during the simulation.
+
+* Multi-bit data bus values are accurately represented and synchronized to the timeline.
 
 It was also identified the following system constraint:
 
 * **System Constraint**: The system must ensure that the WaveDrom export option is only processed if the user is actively viewing a Chronogram. Attempting to export a standard schematic circuit into a WaveDrom format should be prevented.
 
 ## Design of the fix
-To fulfill the established requirements, the solution leverages Object-Oriented principles to safely extend the application's existing export pipeline.
 
 ### High-Level Behavior:
 The feature's workflow is strictly tied to the chronogram view. The following UML Activity Diagram illustrates the user journey, from simulating the circuit to exporting the file.
 
-<img  alt="activityDiagram" src="https://github.com/user-attachments/assets/7dfbce19-e7ad-4df6-a6b5-3d52b69355e1" />
+<img alt="activityDiagram" src="https://github.com/user-attachments/assets/e81af6d5-207e-4794-bbf7-f9d298aebf10" />
+
+As illustrated, the core of this workflow relies on contextual validation. While users can freely navigate the workspace after a simulation, the system must perform an active check when the export menu is triggered. The WaveDrom export option is only populated if the Chronogram is the actively viewed tab, effectively preventing errors from attempting to export static schematics.
 
 ### Low-Level Architecture:
-To achieve this behavior cleanly, an Object-Oriented approach was taken by leveraging inheritance. A new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
+To achieve this behavior cleanly a new format constant was introduced to the general export handler (**ExportImage.java**). To act as a defensive fail-safe, a base method was implemented in **PrintHandler.java** that triggers a warning dialog if a user somehow attempts to export a non-chronogram view to JSON.
 
-The actual logic was implemented by overriding this method inside **ChronoPanel.java**. This overridden method directly accesses the Chronogram **Model** to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
+The actual logic is executed inside **ChronoPanel.java**. When the export is triggered, the panel provides an anonymous implementation of the PrintHandler that overrides the base method. This overridden method directly accesses the Chronogram **Model** to retrieve temporal boundaries. It then iterates through each Signal using the inner **Signal.Iterator** class to step through the timeline and extract the exact logic values tick by tick.
 
-<img  alt="classDiagram" src="https://github.com/user-attachments/assets/ab200043-3bfe-4524-8d17-73ebdc79f180" />
+<img alt="classDiagram" src="https://github.com/user-attachments/assets/0513998c-d14f-45f9-9a0a-f0557de1843a" />
 
 The exact algorithm used to export these timing diagrams and format them into JSON (to be used by wavedrom) is detailed in the UML Sequence Diagram below.
 
