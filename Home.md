@@ -6,6 +6,8 @@ We were tasked with taking on the role of Software Maintainer/Evolver to contrib
 
 [**Project Overview**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Project-Overview)
 
+[**Project Maintainability Status**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Project-Maintainability-Status)
+
 [**Issue 1 - Exporting timing diagrams in wavedrom format**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Exporting-timing-diagrams-in-wavedrom-format)
 
 [**Issue 2 - Fix horizontal scrolling on Linux for Canvas**](https://github.com/gabrielMonteiro1234/logisim-evolution/wiki/Fix-horizontal-scrolling-on-Linux-for-Canvas)
